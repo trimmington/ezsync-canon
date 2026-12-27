@@ -19,8 +19,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      # Installs the Android SDK and accepts its licences so Gradle can download platform 37.2.
-      - uses: android-actions/setup-android@v3
+      # GitHub's runners already have the Android SDK. Gradle only needs its licences accepted
+      # so it can download the extra platform it asks for. "|| true" stops the harmless
+      # "broken pipe" exit code that `yes` returns once sdkmanager has finished reading.
+      - name: Accept Android SDK licences
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - uses: gradle/actions/setup-gradle@v4
 
